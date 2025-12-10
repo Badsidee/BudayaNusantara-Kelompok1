@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kebudayaan Indonesia</title>
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* === GLOBAL STYLE === */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: #000;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    /* === NAVBAR === */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 60px;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
+      z-index: 10;
+      transition: 0.4s ease;
+    }
+
+    nav.scrolled { background: rgba(0, 0, 0, 0.9); }
+
+    .logo {
+      color: red;
+      font-weight: bold;
+      font-size: 18px;
+      letter-spacing: 2px;
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      gap: 30px;
+    }
+
+    ul li a {
+      text-decoration: none;
+      color: white;
+      font-weight: 500;
+      transition: 0.3s ease;
+    }
+
+    ul li a:hover { color: red; }
+
+    /* === HERO SECTION === */
+    .hero {
+      height: 100vh;
+      background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)),
+      url('foto/8ecf3a7cf1ca10a643cf8626460ccb68.jpg') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .hero-content {
+      max-width: 800px;
+      animation: fadeInUp 1.5s ease forwards;
+    }
+
+    .hero h1 {
+      font-size: 60px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      color: #ccc;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .swipe {
+      margin-top: 40px;
+      color: red;
+      letter-spacing: 2px;
+      font-weight: 600;
+      animation: blink 1.5s infinite;
+    }
+
+    /* === SWIPE BUDAYA SECTION === */
+    .destinations {
+      padding: 100px 0;
+      background: #111;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .destinations h1 {
+      font-size: 30px;
+      margin-bottom: 30px;
+      color: #ff3b3b;
+    }
+
+    .destination-slider {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 25px;
+      padding: 30px;
+      scrollbar-width: none;
+    }
+
+    .destination-slider::-webkit-scrollbar {
+      display: none;
+    }
+
+    .destination-card {
+      flex: 0 0 280px;
+      scroll-snap-align: center;
+      background: #1a1a1a;
+      border-radius: 15px;
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+
+    .destination-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .destination-card:hover {
+      transform: scale(1.05);
+    }
+
+    .card-info { padding: 15px; }
+    .card-info h3 { color: red; margin-bottom: 5px; }
+    .card-info p { color: #ddd; font-size: 14px; }
+
+    /* === ANGGOTA SECTION === */
+    .anggota {
+      background: linear-gradient(180deg, #000, #111);
+      padding: 100px 60px;
+      text-align: center;
+    }
+
+    .anggota h1 {
+      font-size: 34px;
+      margin-bottom: 50px;
+      color: #ff3b3b;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px rgba(255, 0, 0, 0.6);
+    }
+
+    .anggota-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 35px;
+      justify-items: center;
+    }
+
+    .anggota-card {
+      perspective: 1200px;
+      width: 240px;
+      height: 320px;
+    }
+
+    .anggota-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.9s ease;
+      cursor: pointer;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(255, 0, 0, 0.2);
+    }
+
+    .anggota-inner.flip { transform: rotateY(180deg); }
+
+    .anggota-front, .anggota-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .anggota-front img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.85);
+    }
+
+    .anggota-back {
+      background: linear-gradient(145deg, #1a1a1a, #111);
+      transform: rotateY(180deg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      box-shadow: inset 0 0 25px rgba(255, 0, 0, 0.2);
+    }
+
+    .anggota-back h3 {
+      color: #ff4d4d;
+      margin-bottom: 8px;
+    }
+
+    .anggota-back p {
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    /* === GALERI SECTION === */
+    .galeri {
+      background: #111;
+      padding: 100px 60px;
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .galeri h1 {
+      color: red;
+      font-size: 30px;
+      margin-bottom: 30px;
+    }
+
+    .galeri-container {
+      position: relative;
+      max-width: 1000px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+    }
+
+    .galeri-wrapper { overflow: hidden; width: 100%; }
+
+    .galeri-track {
+      display: flex;
+      transition: transform 0.6s ease;
+    }
+
+    .galeri-track img {
+      width: 300px;
+      height: 200px;
+      border-radius: 12px;
+      margin: 0 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      transition: transform 0.4s ease;
+    }
+
+    .galeri-track img:hover { transform: scale(1.05); }
+
+    .galeri-btn {
+      background: rgba(255, 0, 0, 0.7);
+      color: white;
+      border: none;
+      font-size: 30px;
+      cursor: pointer;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      transition: background 0.3s;
+      z-index: 2;
+    }
+
+    .galeri-btn:hover { background: red; }
+    .galeri-btn.prev { position: absolute; left: 0; }
+    .galeri-btn.next { position: absolute; right: 0; }
+
+    /* === FOOTER === */
+    footer {
+      background: #000;
+      padding: 40px;
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+    }
+
+    /* === ANIMATIONS === */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav>
+    <div class="logo">● BUDAYA NUSANTARA</div>
+    <ul id="nav-links">
+      <li><a href="#home">HOME</a></li>
+      <li><a href="#budaya">BUDAYA</a></li>
+      <li><a href="#anggota">ANGGOTA</a></li>
+      <li><a href="#galeri">GALERI</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <h1>KEBUDAYAAN<br>INDONESIA</h1>
+      <p>Warisan bangsa yang beragam, mencakup tarian, pakaian adat, rumah adat, alat musik, seni, dan kuliner dari seluruh nusantara.</p>
+      <div class="swipe">SWIPE >></div>
+    </div>
+  </section>
+
+  <!-- Budaya (Swipe) -->
+  <section class="destinations" id="budaya">
+    <h1>Kebudayaan Indonesia</h1>
+    <div class="destination-slider">
+      <div class="destination-card">
+        <img src="foto/dc78b76bcaf8f777bea73f8c553819c5.jpg" alt="">
+        <div class="card-info">
+          <h3>Rumah Adat</h3>
+          <p>Rumah tradisional tiap daerah mencerminkan tradisi setempat.</p>
+        </div>
+      </div>
+      <div class="destination-card">
+        <img src="foto/a3aebffdc098331db5e0e96df8c06732.jpg" alt="">
+        <div class="card-info">
+          <h3>Adat Istiadat</h3>
+          <p>Kebiasaan dan norma sosial yang diwariskan turun-temurun.</p>
+        </div>
+      </div>
+      <div class="destination-card">
+        <img src="foto/rendang.jpg" alt="">
+        <div class="card-info">
+          <h3>Makanan Khas</h3>
+          <p>Hidangan lokal dengan cita rasa unik dan khas tiap daerah.</p>
+        </div>
+      </div>
+      <div class="destination-card">
+        <img src="foto/8c110aa2212a596fbb301580e725ba11.jpg" alt="">
+        <div class="card-info">
+          <h3>Tarian Tradisional</h3>
+          <p>Tarian khas daerah menggambarkan adat dan kehidupan rakyat.</p>
+        </div>
+        </div>
+      <div class="destination-card">
+        <img src="foto/71e62927e4c97040c7a7d182ca0be10b.jpg" alt="">
+        <div class="card-info">
+          <h3>Alat Musik Tradisional</h3>
+          <p>alat musik khas dari suatu daerah yang digunakan untuk mengiringi lagu atau tarian dan mencerminkan budaya setempat.</p>
+        </div>
+        </div>
+      <div class="destination-card">
+        <img src="foto/10892d36927bb9f3b6f94042851ae6e1.jpg" alt="">
+        <div class="card-info">
+          <h3>Pakaian Adat</h3>
+          <p>Pakaian adat adalah pakaian khas dari tiap daerah di Indonesia yang mencerminkan budaya, tradisi, dan identitas masyarakat setempat.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Anggota Section -->
+  <section class="anggota" id="anggota">
+    <h1>ANGGOTA KELOMPOK 1</h1>
+    <div class="anggota-grid">
+      <div class="anggota-card">
+        <div class="anggota-inner">
+          <div class="anggota-front">
+            <img src="foto/WhatsApp Image 2025-10-08 at 16.47.25_a2872adb.jpg" alt="">
+          </div>
+          <div class="anggota-back">
+            <h3>Digja Bima Flandian</h3>
+            <p>(202343502119)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="anggota-card">
+        <div class="anggota-inner">
+          <div class="anggota-front">
+            <img src="foto/WhatsApp Image 2025-10-08 at 16.56.13_83e01112.jpg" alt="">
+          </div>
+          <div class="anggota-back">
+            <h3>Dio Ferdiansyah</h3>
+            <p>(202343502129)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="anggota-card">
+        <div class="anggota-inner">
+          <div class="anggota-front">
+            <img src="foto/WhatsApp Image 2025-10-13 at 21.49.56_c64798b5.jpg" alt="">
+          </div>
+          <div class="anggota-back">
+            <h3>Jonatan</h3>
+            <p>(202343502124)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Galeri Section -->
+  <section class="galeri" id="galeri">
+    <h1>GALERI NUSANTARA</h1>
+    <div class="galeri-container">
+      <button class="galeri-btn prev">‹</button>
+      <div class="galeri-wrapper">
+        <div class="galeri-track">
+          <img src="foto/591476dd07c15d60e6ed498cf2c289ec.jpg" alt="">
+          <img src="foto/26dca2e9ca5dd57f2bdcc448478e2000.jpg" alt="">
+          <img src="foto/71fe0f5c000a66f99bb8a59678de6c3a.jpg" alt="">
+          <img src="foto/fcf52a9a3f96a2049042cbaadf7361ea.jpg" alt="">
+          <img src="foto/d0397b752a24db2bd60fcb9863cdf99a.jpg" alt="">
+        </div>
+      </div>
+      <button class="galeri-btn next">›</button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p><a href="http://instagram.com/algyspace_" style="color:red;text-decoration:none;">BUDAYA NUSANTARA</a></p>
+  </footer>
+
+  <!-- SCRIPT -->
+  <script>
+    // Navbar Scroll Effect
+    window.addEventListener("scroll", () => {
+      const nav = document.querySelector("nav");
+      nav.classList.toggle("scrolled", window.scrollY > 50);
+    });
+
+    // Flip Animation anggota
+    document.querySelectorAll(".anggota-inner").forEach(card => {
+      card.addEventListener("click", () => {
+        card.classList.toggle("flip");
+      });
+    });
+
+    // Galeri Swipe
+    const track = document.querySelector(".galeri-track");
+    const images = document.querySelectorAll(".galeri-track img");
+    const nextBtn = document.querySelector(".galeri-btn.next");
+    const prevBtn = document.querySelector(".galeri-btn.prev");
+
+    let index = 0;
+    const visibleCount = 3;
+    const imgWidth = 320;
+    const maxIndex = images.length - visibleCount;
+
+    function updateGallery() {
+      track.style.transform = `translateX(-${index * imgWidth}px)`;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      index = index < maxIndex ? index + 1 : 0;
+      updateGallery();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      index = index > 0 ? index - 1 : maxIndex;
+      updateGallery();
+    });
+
+    // Auto slide tiap 4 detik
+    setInterval(() => {
+      index = index < maxIndex ? index + 1 : 0;
+      updateGallery();
+    }, 4000);
+
+    // Swipe untuk mobile
+    let startX = 0;
+    let isDragging = false;
+
+    track.addEventListener("touchstart", (e) => {
+      startX = e.touches[0].clientX;
+      isDragging = true;
+    });
+
+    track.addEventListener("touchmove", (e) => {
+      if (!isDragging) return;
+      const diff = startX - e.touches[0].clientX;
+      if (diff > 50) {
+        index = index < maxIndex ? index + 1 : 0;
+        updateGallery();
+        isDragging = false;
+      } else if (diff < -50) {
+        index = index > 0 ? index - 1 : maxIndex;
+        updateGallery();
+        isDragging = false;
+      }
+    });
+
+    track.addEventListener("touchend", () => { isDragging = false; });
+  </script>
+</body>
+</html>
